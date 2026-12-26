@@ -1,0 +1,850 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pengurus Resit Cukai LHDN</title>
+  <!-- Konfigurasi PWA & Android Mobile -->
+  <meta name="theme-color" content="#2563eb">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Resit LHDN">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    /* Custom scrollbar styling */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #f1f5f9; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
+          <i data-lucide="receipt-text" class="w-6 h-6"></i>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900 leading-tight">Pengurus Resit Cukai LHDN</h1>
+          <p class="text-xs text-slate-500">Rekod, Pantau Pelepasan e-Filing &amp; Sync ke Google Sheets</p>
+        </div>
+      </div>
+      
+      <div class="flex items-center gap-2">
+        <button id="syncNowBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold rounded-full bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 transition active:scale-95 shadow-sm">
+          <i data-lucide="refresh-cw" id="syncIcon" class="w-3.5 h-3.5 text-blue-600"></i>
+          <span id="syncStatusText">Sync dari Sheet</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 w-full flex-grow space-y-6">
+
+    <!-- Layout: Borang di Kiri, Status Kategori di Kanan -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+      <!-- Borang Resit -->
+      <section class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="border-b border-slate-100 pb-3">
+          <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="plus-circle" class="w-5 h-5 text-blue-600"></i>
+            Tambah Rekod Resit Baru
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">Isi butiran perbelanjaan untuk disimpan &amp; di-sync.</p>
+        </div>
+
+        <form id="receiptForm" class="space-y-4">
+          <!-- Tarikh -->
+          <div>
+            <label for="expenseDate" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+              Tarikh Perbelanjaan <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="date" 
+              id="expenseDate" 
+              required
+              class="w-full text-sm rounded-xl border border-slate-300 p-2.5 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+            >
+          </div>
+
+          <!-- Kategori LHDN -->
+          <div>
+            <label for="categorySelect" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+              Kategori Pelepasan Cukai LHDN <span class="text-rose-500">*</span>
+            </label>
+            <select 
+              id="categorySelect" 
+              required
+              class="w-full text-sm rounded-xl border border-slate-300 p-2.5 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+            >
+              <option value="" disabled selected>-- Pilih Kategori Pelepasan --</option>
+            </select>
+          </div>
+
+          <!-- Nama Peniaga / Kedai -->
+          <div>
+            <label for="merchantName" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+              Nama Kedai / Pembekal <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="merchantName" 
+              placeholder="Cth: MPH Bookstores, Decathlon, Klinik Mediviron" 
+              required
+              class="w-full text-sm rounded-xl border border-slate-300 p-2.5 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+            >
+          </div>
+
+          <!-- Keterangan Item -->
+          <div>
+            <label for="itemDescription" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+              Keterangan Item / Perkhidmatan <span class="text-rose-500">*</span>
+            </label>
+            <input 
+              type="text" 
+              id="itemDescription" 
+              placeholder="Cth: Buku ilmiah, kasut larian, bil internet bulanan" 
+              required
+              class="w-full text-sm rounded-xl border border-slate-300 p-2.5 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+            >
+          </div>
+
+          <!-- Jumlah (RM) -->
+          <div>
+            <label for="amount" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1">
+              Jumlah Resit (RM) <span class="text-rose-500">*</span>
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-sm font-semibold text-slate-400">RM</span>
+              <input 
+                type="number" 
+                step="0.01" 
+                min="0.01" 
+                id="amount" 
+                placeholder="0.00" 
+                required
+                class="w-full pl-10 pr-3 text-sm font-medium rounded-xl border border-slate-300 p-2.5 bg-slate-50 focus:bg-white focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+              >
+            </div>
+          </div>
+
+          <!-- Muat Naik Gambar Resit -->
+          <div>
+            <label class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Muat Naik Gambar / Fail Resit (Pilihan)
+            </label>
+            <div class="border-2 border-dashed border-slate-200 rounded-xl p-3.5 text-center bg-slate-50/50 hover:bg-slate-50 transition cursor-pointer relative group" id="dropZone">
+              <input type="file" id="receiptFile" accept="image/*,application/pdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
+              <div id="fileUploadPrompt" class="flex flex-col items-center justify-center gap-1.5 pointer-events-none">
+                <i data-lucide="upload-cloud" class="w-7 h-7 text-slate-400 group-hover:text-blue-500 transition"></i>
+                <p class="text-xs text-slate-600 font-medium">Klik atau seret fail resit ke sini</p>
+                <p class="text-[11px] text-slate-400">PNG, JPG atau PDF (Maks 10MB)</p>
+              </div>
+              <div id="fileUploadInfo" class="hidden flex items-center justify-between text-left p-2 rounded-lg bg-blue-50 border border-blue-200">
+                <div class="flex items-center gap-2 truncate">
+                  <i data-lucide="file-check" class="w-4 h-4 text-blue-600 shrink-0"></i>
+                  <span id="uploadedFileName" class="text-xs font-medium text-blue-800 truncate"></span>
+                </div>
+                <button type="button" id="removeFileBtn" class="text-slate-400 hover:text-rose-600 p-1 rounded transition">
+                  <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button 
+            type="submit" 
+            id="submitBtn"
+            class="w-full mt-2 inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-md shadow-blue-500/25 transition active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <i data-lucide="save" id="btnIcon" class="w-4 h-4"></i>
+            <span id="btnText">Simpan Resit</span>
+          </button>
+        </form>
+      </section>
+
+      <!-- Status Kategori -->
+      <section class="lg:col-span-7 bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900 flex items-center gap-2">
+              <i data-lucide="pie-chart" class="w-5 h-5 text-indigo-600"></i>
+              Status Had Pelepasan Cukai
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">Semak baki kuota pelepasan sebelum mengisi e-Filing.</p>
+          </div>
+        </div>
+
+        <div id="categoryProgressContainer" class="space-y-2.5 max-h-[520px] overflow-y-auto pr-1">
+          <!-- Diisi secara dinamik melalui JavaScript -->
+        </div>
+      </section>
+    </div>
+
+    <!-- Jadual Rekod -->
+    <section class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2">
+          <h3 class="text-base font-bold text-slate-900">Senarai Rekod Resit</h3>
+          <span id="recordCount" class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-slate-100 text-slate-700">0</span>
+        </div>
+
+        <div class="relative w-full sm:w-72">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"></i>
+          <input 
+            type="text" 
+            id="searchInput" 
+            placeholder="Cari kedai, item, tarikh..." 
+            class="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl border border-slate-300 focus:outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition"
+          >
+        </div>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead>
+            <tr class="bg-slate-50 border-b border-slate-200 text-slate-600 uppercase font-semibold text-[11px] tracking-wider">
+              <th class="py-3 px-3.5">Tarikh</th>
+              <th class="py-3 px-3.5">Kategori Pelepasan</th>
+              <th class="py-3 px-3.5">Kedai &amp; Keterangan</th>
+              <th class="py-3 px-3.5 text-right">Jumlah (RM)</th>
+              <th class="py-3 px-3.5 text-center">Resit</th>
+              <th class="py-3 px-3.5 text-center">Tindakan</th>
+            </tr>
+          </thead>
+          <tbody id="receiptTableBody">
+            <!-- Row resit dimasukkan di sini -->
+          </tbody>
+        </table>
+
+        <!-- Keadaan Kosong (Empty State) -->
+        <div id="emptyState" class="p-10 text-center text-slate-400 space-y-2">
+          <i data-lucide="inbox" class="w-10 h-10 mx-auto text-slate-300"></i>
+          <p class="text-sm font-medium text-slate-600">Tiada rekod resit dijumpai</p>
+          <p class="text-xs text-slate-400">Gunakan borang di atas untuk memulakan rekod resit cukai anda.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Modal Pratonton Resit -->
+  <div id="previewModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+      <div class="flex items-center justify-between p-4 border-b border-slate-200">
+        <h3 id="modalTitle" class="text-sm font-bold text-slate-900 truncate pr-2">Pratonton Resit</h3>
+        <button id="closeModalBtn" class="text-slate-400 hover:text-slate-600 p-1 rounded-lg">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modalContent" class="p-4 flex items-center justify-center overflow-auto bg-slate-50 flex-grow min-h-[220px]">
+        <!-- Gambar atau Fail dipaparkan di sini -->
+      </div>
+      <div class="p-3 border-t border-slate-200 flex justify-end bg-white">
+        <button id="closeModalFooterBtn" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition">
+          Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Box -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 max-w-sm">
+      <i id="toastIcon" data-lucide="check-circle" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+      <span id="toastMessage" class="text-xs font-medium"></span>
+    </div>
+  </div>
+
+  <script>
+    // URL Web App rasmi Google Apps Script (Hardcoded)
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwgfCBdDk87cGgG2eTBL8B-xvPK2huqlPFAQ5nPAx3umhhVVVVPG9rH9TH1IxWRoxo8NA/exec";
+
+    /* Kategori Pelepasan Cukai LHDN mengikut had pelepasan semasa */
+    const TAX_CATEGORIES = [
+      {
+        id: 'lifestyle',
+        name: 'Gaya Hidup Am (Buku/Gajet/Internet)',
+        limit: 2500,
+        badgeColor: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        barColor: 'bg-indigo-600'
+      },
+      {
+        id: 'sports',
+        name: 'Aktiviti & Alat Sukan',
+        limit: 1000,
+        badgeColor: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+        barColor: 'bg-emerald-600'
+      },
+      {
+        id: 'medical_serious',
+        name: 'Perubatan Penyakit Serius (Diri/Keluarga)',
+        limit: 10000,
+        badgeColor: 'bg-rose-50 text-rose-700 border-rose-200',
+        barColor: 'bg-rose-600'
+      },
+      {
+        id: 'medical_parents',
+        name: 'Perbelanjaan Perubatan Ibu Bapa',
+        limit: 8000,
+        badgeColor: 'bg-amber-50 text-amber-700 border-amber-200',
+        barColor: 'bg-amber-600'
+      },
+      {
+        id: 'childcare',
+        name: 'Yuran TASKA / Tadika Berdaftar',
+        limit: 3000,
+        badgeColor: 'bg-cyan-50 text-cyan-700 border-cyan-200',
+        barColor: 'bg-cyan-600'
+      },
+      {
+        id: 'breastfeeding',
+        name: 'Peralatan Penyusuan Susu Ibu',
+        limit: 1000,
+        badgeColor: 'bg-pink-50 text-pink-700 border-pink-200',
+        barColor: 'bg-pink-600'
+      },
+      {
+        id: 'education_self',
+        name: 'Yuran Pendidikan / Kursus Peningkatan Kemahiran',
+        limit: 7000,
+        badgeColor: 'bg-violet-50 text-violet-700 border-violet-200',
+        barColor: 'bg-violet-600'
+      },
+      {
+        id: 'disabled_equipment',
+        name: 'Peralatan Sokongan OKU (Diri/Keluarga)',
+        limit: 6000,
+        badgeColor: 'bg-purple-50 text-purple-700 border-purple-200',
+        barColor: 'bg-purple-600'
+      },
+      {
+        id: 'ev_green',
+        name: 'Pengecas Kenderaan Elektrik (EV)',
+        limit: 2500,
+        badgeColor: 'bg-teal-50 text-teal-700 border-teal-200',
+        barColor: 'bg-teal-600'
+      },
+      {
+        id: 'housing_loan',
+        name: 'Faedah Pinjaman Rumah Kediaman Pertama',
+        limit: 7000,
+        badgeColor: 'bg-blue-50 text-blue-700 border-blue-200',
+        barColor: 'bg-blue-600'
+      }
+    ];
+
+    // Simpanan data dalam LocalStorage
+    const STORAGE_KEY = 'LHDN_SAVED_RECEIPTS';
+    let receipts = [];
+    try {
+      const stored = localStorage.getItem(STORAGE_KEY);
+      if (stored) receipts = JSON.parse(stored);
+    } catch (e) {
+      receipts = [];
+    }
+
+    let currentUploadedDataUrl = null;
+    let currentUploadedFileName = null;
+    let currentUploadedFileType = null;
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Set tarikh lalai hari ini
+      const expenseDateInput = document.getElementById('expenseDate');
+      if (expenseDateInput) {
+        expenseDateInput.value = new Date().toISOString().split('T')[0];
+      }
+
+      // Isi pilihan kategori pelepasan
+      const categorySelect = document.getElementById('categorySelect');
+      TAX_CATEGORIES.forEach(cat => {
+        const opt = document.createElement('option');
+        opt.value = cat.id;
+        opt.textContent = `${cat.name} (Had: RM ${cat.limit.toLocaleString()})`;
+        categorySelect.appendChild(opt);
+      });
+
+      // Muat naik fail resit
+      const receiptFileInput = document.getElementById('receiptFile');
+      receiptFileInput.addEventListener('change', handleFileSelect);
+
+      document.getElementById('removeFileBtn').addEventListener('click', (e) => {
+        e.stopPropagation();
+        resetFileInput();
+      });
+
+      // Borang Resit
+      document.getElementById('receiptForm').addEventListener('submit', handleFormSubmit);
+
+      // Carian
+      document.getElementById('searchInput').addEventListener('input', renderTable);
+
+      // Butang Segerak Manual
+      const syncBtn = document.getElementById('syncNowBtn');
+      if (syncBtn) {
+        syncBtn.addEventListener('click', () => {
+          fetchRecordsFromGoogleSheet(true);
+        });
+      }
+
+      // Modal Pratonton Resit
+      document.getElementById('closeModalBtn').addEventListener('click', closeModal);
+      document.getElementById('closeModalFooterBtn').addEventListener('click', closeModal);
+      document.getElementById('previewModal').addEventListener('click', (e) => {
+        if (e.target.id === 'previewModal') closeModal();
+      });
+
+      // Render permulaan dari simpanan setempat dahulu
+      renderCategoryProgress();
+      renderTable();
+      if (window.lucide) {
+        lucide.createIcons();
+      }
+
+      // Tarik rekod terkini daripada Google Sheet secara automatik
+      fetchRecordsFromGoogleSheet(false);
+    });
+
+    /**
+     * Memuat turun semua rekod daripada Google Sheet melalui doGet
+     */
+    async function fetchRecordsFromGoogleSheet(isManual = false) {
+      const syncIcon = document.getElementById('syncIcon');
+      const syncStatusText = document.getElementById('syncStatusText');
+
+      if (syncIcon) syncIcon.classList.add('animate-spin');
+      if (syncStatusText) syncStatusText.textContent = 'Sedang Sync...';
+
+      try {
+        const response = await fetch(WEB_APP_URL, {
+          method: 'GET',
+          headers: { 'Accept': 'application/json' }
+        });
+
+        if (!response.ok) {
+          throw new Error('Respons rangkaian tidak memuaskan: ' + response.status);
+        }
+
+        const data = await response.json();
+
+        if (data.status === 'success' && Array.isArray(data.records)) {
+          receipts = data.records.map(r => {
+            const rawCatName = (r.category || '').trim();
+            const matchedCat = TAX_CATEGORIES.find(c =>
+              c.name.toLowerCase() === rawCatName.toLowerCase() ||
+              c.id === rawCatName.toLowerCase()
+            );
+
+            return {
+              id: r.id || ('rcpt_' + Math.random().toString(36).substring(2, 9)),
+              date: r.date || '',
+              categoryId: matchedCat ? matchedCat.id : 'lifestyle',
+              merchant: r.merchant || '',
+              description: r.description || '',
+              amount: parseFloat(r.amount) || 0,
+              fileUrl: r.fileUrl || '',
+              fileName: r.fileName || '',
+              isDriveUrl: r.isDriveUrl || (r.fileUrl && r.fileUrl.includes('drive.google.com'))
+            };
+          });
+
+          saveReceiptsToStorage();
+          renderCategoryProgress();
+          renderTable();
+
+          if (isManual) {
+            showToast('Sync selesai! ' + receipts.length + ' rekod dikemas kini.');
+          }
+        } else if (data.status === 'error') {
+          console.warn('Ralat daripada Google Apps Script:', data.message);
+          if (isManual) showToast('Gagal sync: ' + data.message, true);
+        }
+      } catch (err) {
+        console.error('Ralat ketika memuat turun dari Google Sheets:', err);
+        if (isManual) {
+          showToast('Gagal sync data dari Google Sheets. Semak akses Web App (Anyone) & sambungan.', true);
+        }
+      } finally {
+        if (syncIcon) syncIcon.classList.remove('animate-spin');
+        if (syncStatusText) syncStatusText.textContent = 'Sync dari Sheet';
+      }
+    }
+
+    function handleFileSelect(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      if (file.size > 10 * 1024 * 1024) {
+        showToast('Saiz fail melebihi 10MB. Sila pilih fail lebih kecil.', true);
+        resetFileInput();
+        return;
+      }
+
+      currentUploadedFileName = file.name;
+      currentUploadedFileType = file.type;
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        currentUploadedDataUrl = event.target.result;
+        document.getElementById('fileUploadPrompt').classList.add('hidden');
+        document.getElementById('fileUploadInfo').classList.remove('hidden');
+        document.getElementById('uploadedFileName').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function resetFileInput() {
+      const input = document.getElementById('receiptFile');
+      if (input) input.value = '';
+      currentUploadedDataUrl = null;
+      currentUploadedFileName = null;
+      currentUploadedFileType = null;
+      document.getElementById('fileUploadPrompt').classList.remove('hidden');
+      document.getElementById('fileUploadInfo').classList.add('hidden');
+      document.getElementById('uploadedFileName').textContent = '';
+    }
+
+    async function handleFormSubmit(e) {
+      e.preventDefault();
+
+      const date = document.getElementById('expenseDate').value;
+      const categoryId = document.getElementById('categorySelect').value;
+      const categoryObj = TAX_CATEGORIES.find(c => c.id === categoryId);
+      const categoryName = categoryObj ? categoryObj.name : categoryId;
+      const merchant = document.getElementById('merchantName').value.trim();
+      const description = document.getElementById('itemDescription').value.trim();
+      const amountValue = parseFloat(document.getElementById('amount').value);
+
+      if (!date || !categoryId || !merchant || !description || isNaN(amountValue) || amountValue <= 0) {
+        showToast('Sila lengkapkan semua medan wajib dengan maklumat yang sah.', true);
+        return;
+      }
+
+      const submitBtn = document.getElementById('submitBtn');
+      const btnText = document.getElementById('btnText');
+      const originalText = btnText.textContent;
+      submitBtn.disabled = true;
+      btnText.textContent = 'Menghantar ke Google Sheets...';
+
+      let fileDriveUrl = '';
+
+      try {
+        const payload = {
+          date: date,
+          category: categoryName,
+          merchant: merchant,
+          description: description,
+          amount: amountValue,
+          fileBase64: currentUploadedDataUrl ? currentUploadedDataUrl.split(',')[1] : null,
+          fileName: currentUploadedFileName,
+          mimeType: currentUploadedFileType
+        };
+
+        try {
+          const response = await fetch(WEB_APP_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          const rawText = await response.text();
+          let result;
+          try {
+            result = JSON.parse(rawText);
+          } catch (jsonErr) {
+            if (rawText.includes("accounts.google.com") || rawText.includes("ServiceLogin")) {
+              throw new Error("Akses ditolak oleh Google. Pastikan pilihan Deploy Web App ditetapkan kepada 'Who has access: Anyone'.");
+            }
+            result = { status: 'success' };
+          }
+
+          if (result.status === 'success') {
+            fileDriveUrl = result.fileUrl || '';
+            showToast('Disimpan ke Google Sheet & Drive!');
+          } else {
+            showToast('Amaran Google Script: ' + (result.message || 'Ralat skrip'), true);
+          }
+        } catch (fetchErr) {
+          console.warn("Ralat fetch standard, mencuba fallback no-cors...", fetchErr);
+
+          await fetch(WEB_APP_URL, {
+            method: 'POST',
+            mode: 'no-cors',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+
+          showToast('Dihantar ke Google Sheets! (Mod sandaran)');
+        }
+      } catch (err) {
+        console.error("Submission error:", err);
+        showToast(err.message || 'Gagal berhubung dengan Google Apps Script.', true);
+      }
+
+      const newReceipt = {
+        id: 'rcpt_' + Date.now(),
+        date: date,
+        categoryId: categoryId,
+        merchant: merchant,
+        description: description,
+        amount: amountValue,
+        fileUrl: fileDriveUrl || currentUploadedDataUrl,
+        fileName: currentUploadedFileName,
+        isDriveUrl: !!fileDriveUrl
+      };
+
+      receipts.unshift(newReceipt);
+      saveReceiptsToStorage();
+
+      document.getElementById('receiptForm').reset();
+      document.getElementById('expenseDate').value = new Date().toISOString().split('T')[0];
+      resetFileInput();
+      submitBtn.disabled = false;
+      btnText.textContent = originalText;
+
+      renderCategoryProgress();
+      renderTable();
+      if (window.lucide) lucide.createIcons();
+
+      setTimeout(() => {
+        fetchRecordsFromGoogleSheet(false);
+      }, 1500);
+    }
+
+    function saveReceiptsToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(receipts));
+      } catch (e) {
+        console.warn("Gagal menyimpan ke LocalStorage:", e);
+      }
+    }
+
+    function renderCategoryProgress() {
+      const container = document.getElementById('categoryProgressContainer');
+      container.innerHTML = '';
+
+      TAX_CATEGORIES.forEach(cat => {
+        const catReceipts = receipts.filter(r => r.categoryId === cat.id);
+        const spent = catReceipts.reduce((sum, r) => sum + r.amount, 0);
+
+        const percentage = Math.min(100, Math.round((spent / cat.limit) * 100));
+        const isExceeded = spent > cat.limit;
+        const count = catReceipts.length;
+
+        const card = document.createElement('div');
+        card.className = 'p-3 rounded-xl border border-slate-200 bg-slate-50/80 hover:bg-slate-50 transition space-y-1.5';
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-semibold text-slate-800 truncate pr-2" title="${escapeHtml(cat.name)}">
+              ${escapeHtml(cat.name)}
+            </span>
+            <div class="text-right whitespace-nowrap">
+              <span class="font-bold text-slate-900">RM ${spent.toFixed(2)}</span>
+              <span class="text-slate-400 font-normal"> / RM ${cat.limit.toLocaleString()}</span>
+              <span class="ml-1.5 font-bold ${isExceeded ? 'text-rose-600' : 'text-blue-600'}">(${percentage}%)</span>
+            </div>
+          </div>
+
+          <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
+            <div 
+              class="h-2 rounded-full transition-all duration-500 ${isExceeded ? 'bg-rose-500' : cat.barColor}" 
+              style="width: ${percentage}%"
+            ></div>
+          </div>
+
+          <div class="flex items-center justify-between text-[11px] text-slate-500">
+            <span>${count} resit direkodkan</span>
+            <span>
+              ${isExceeded 
+                ? `<span class="text-rose-600 font-semibold">Melebihi had: +RM ${(spent - cat.limit).toFixed(2)}</span>` 
+                : `<span class="text-slate-500">Baki pelepasan: RM ${(cat.limit - spent).toFixed(2)}</span>`
+              }
+            </span>
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('receiptTableBody');
+      const emptyState = document.getElementById('emptyState');
+      const searchTerm = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+
+      const filtered = receipts.filter(r => {
+        const cat = TAX_CATEGORIES.find(c => c.id === r.categoryId);
+        const catName = cat ? cat.name.toLowerCase() : '';
+        return r.merchant.toLowerCase().includes(searchTerm) ||
+               r.description.toLowerCase().includes(searchTerm) ||
+               catName.includes(searchTerm) ||
+               r.date.includes(searchTerm);
+      });
+
+      document.getElementById('recordCount').textContent = filtered.length;
+      tbody.innerHTML = '';
+
+      if (filtered.length === 0) {
+        tbody.parentElement.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        return;
+      }
+
+      tbody.parentElement.classList.remove('hidden');
+      emptyState.classList.add('hidden');
+
+      filtered.forEach(item => {
+        const cat = TAX_CATEGORIES.find(c => c.id === item.categoryId) || {
+          name: 'Lain-lain',
+          badgeColor: 'bg-slate-100 text-slate-700 border-slate-200'
+        };
+
+        const tr = document.createElement('tr');
+        tr.className = 'hover:bg-slate-50/80 transition border-b border-slate-100 last:border-0';
+
+        tr.innerHTML = `
+          <td class="py-3 px-3.5 whitespace-nowrap font-medium text-slate-700">${escapeHtml(item.date)}</td>
+          <td class="py-3 px-3.5">
+            <span class="inline-block px-2 py-0.5 text-[11px] font-medium rounded-md border ${cat.badgeColor} max-w-[170px] truncate" title="${escapeHtml(cat.name)}">
+              ${escapeHtml(cat.name)}
+            </span>
+          </td>
+          <td class="py-3 px-3.5">
+            <div class="font-semibold text-slate-900 leading-tight">${escapeHtml(item.merchant)}</div>
+            <div class="text-[11px] text-slate-500 mt-0.5 truncate max-w-xs">${escapeHtml(item.description)}</div>
+          </td>
+          <td class="py-3 px-3.5 text-right font-bold text-slate-900 whitespace-nowrap">
+            RM ${item.amount.toFixed(2)}
+          </td>
+          <td class="py-3 px-3.5 text-center">
+            ${item.fileUrl ? `
+              <button onclick="previewReceipt('${item.id}')" class="p-1.5 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition inline-flex items-center justify-center" title="Lihat Resit">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </button>
+            ` : `<span class="text-slate-300">-</span>`}
+          </td>
+          <td class="py-3 px-3.5 text-center">
+            <button onclick="deleteReceipt('${item.id}')" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition inline-flex items-center justify-center" title="Padam Rekod">
+              <i data-lucide="trash-2" class="w-4 h-4"></i>
+            </button>
+          </td>
+        `;
+
+        tbody.appendChild(tr);
+      });
+
+      if (window.lucide) lucide.createIcons();
+    }
+
+    window.previewReceipt = function(id) {
+      const item = receipts.find(r => r.id === id);
+      if (!item || !item.fileUrl) return;
+
+      const modal = document.getElementById('previewModal');
+      const content = document.getElementById('modalContent');
+      document.getElementById('modalTitle').textContent = `Resit: ${item.merchant} (RM ${item.amount.toFixed(2)})`;
+
+      if (item.isDriveUrl) {
+        content.innerHTML = `
+          <div class="text-center p-6 space-y-3">
+            <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-full flex items-center justify-center mx-auto">
+              <i data-lucide="check-circle" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800">Fail Disimpan di Google Drive</p>
+              <p class="text-xs text-slate-500 mt-0.5">Fail telah dimuat naik ke folder Google Drive anda.</p>
+            </div>
+            <a href="${escapeHtml(item.fileUrl)}" target="_blank" rel="noopener noreferrer" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition inline-flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="external-link" class="w-4 h-4"></i> Buka Fail di Google Drive
+            </a>
+          </div>
+        `;
+      } else if (item.fileUrl.startsWith('data:image/')) {
+        content.innerHTML = `<img src="${item.fileUrl}" alt="Bukti Resit" class="max-h-[60vh] max-w-full object-contain rounded-xl shadow-sm border border-slate-200">`;
+      } else {
+        content.innerHTML = `
+          <div class="text-center p-6 space-y-3">
+            <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mx-auto">
+              <i data-lucide="file-text" class="w-6 h-6"></i>
+            </div>
+            <div>
+              <p class="text-sm font-semibold text-slate-800">${escapeHtml(item.fileName || 'Dokumen Resit PDF')}</p>
+              <p class="text-xs text-slate-500 mt-0.5">Klik butang di bawah untuk membuka atau memuat turun fail.</p>
+            </div>
+            <a href="${item.fileUrl}" download="${escapeHtml(item.fileName || 'resit.pdf')}" class="px-4 py-2 rounded-xl bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700 transition inline-flex items-center gap-1.5 shadow-sm">
+              <i data-lucide="download" class="w-4 h-4"></i> Muat Turun Fail
+            </a>
+          </div>
+        `;
+      }
+
+      if (window.lucide) lucide.createIcons();
+      modal.classList.remove('hidden');
+    };
+
+    function closeModal() {
+      document.getElementById('previewModal').classList.add('hidden');
+    }
+
+    window.deleteReceipt = function(id) {
+      receipts = receipts.filter(r => r.id !== id);
+      saveReceiptsToStorage();
+      showToast('Rekod resit telah dipadam.');
+      renderCategoryProgress();
+      renderTable();
+    };
+
+    function showToast(message, isError = false) {
+      const toast = document.getElementById('toast');
+      const toastMsg = document.getElementById('toastMessage');
+      const toastIcon = document.getElementById('toastIcon');
+
+      toastMsg.textContent = message;
+
+      if (isError) {
+        toast.firstElementChild.className = 'bg-rose-600 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 max-w-sm';
+        toastIcon.setAttribute('data-lucide', 'alert-circle');
+      } else {
+        toast.firstElementChild.className = 'bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl flex items-center gap-2.5 max-w-sm';
+        toastIcon.setAttribute('data-lucide', 'check-circle');
+      }
+
+      if (window.lucide) lucide.createIcons();
+
+      toast.classList.remove('translate-y-24', 'opacity-0');
+      toast.classList.add('translate-y-0', 'opacity-100');
+
+      setTimeout(() => {
+        toast.classList.remove('translate-y-0', 'opacity-100');
+        toast.classList.add('translate-y-24', 'opacity-0');
+      }, 3500);
+    }
+
+    function escapeHtml(string) {
+      if (!string) return '';
+      return String(string).replace(/[&<>"']/g, function (s) {
+        return {
+          '&': '&amp;',
+          '<': '&lt;',
+          '>': '&gt;',
+          '"': '&quot;',
+          "'": '&#39;'
+        }[s];
+      });
+    }
+  </script>
+</body>
+</html>
